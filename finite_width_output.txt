@@ -1,0 +1,40 @@
+fixed state: center (0, 1.5) µm, heading 20 deg, straight wiring, only W varies
+  left normal n = (-0.342020, 0.939693) -> d/dn = 0.939693 d/dy for fields of y only
+
+quadratic control: v0 = 2 + 0.15 y² µm/s
+  center model: speed 2.337500 µm/s, turning rate -0.422862 rad/s
+  gaps are node model minus center model; predicted = leading Taylor term
+     W (µm)  node speed   speed gap   predicted  node turning  turning gap
+    4.00000    2.867313  5.2981e-01  5.2981e-01     -0.422862     -5.6e-17
+    2.00000    2.469953  1.3245e-01  1.3245e-01     -0.422862     -5.6e-17
+    1.00000    2.370613  3.3113e-02  3.3113e-02     -0.422862     -5.6e-17
+    0.50000    2.345778  8.2783e-03  8.2783e-03     -0.422862     -5.6e-17
+    0.25000    2.339570  2.0696e-03  2.0696e-03     -0.422862     -5.6e-17
+    0.12500    2.338017  5.1740e-04  5.1740e-04     -0.422862     -5.6e-17
+    0.06250    2.337629  1.2935e-04  1.2935e-04     -0.422862     -5.6e-17
+    0.03125    2.337532  3.2337e-05  3.2337e-05     -0.422862     -5.6e-17
+    0.01562    2.337508  8.0843e-06  8.0843e-06     -0.422862      1.4e-14
+
+cosine field: v0 = 2 + 0.3 (1 - cos(q y)) µm/s, q = 1 /µm
+  center model: speed 2.278779 µm/s, turning rate -0.281202 rad/s
+     W (µm)   speed gap   predicted   ratio  node turning  turning gap   predicted   ratio  overshoot
+    4.00000  2.7666e-02  3.7478e-02  0.7382     -0.142556   1.3865e-01  1.6554e-01  0.8375    97.256%
+    2.00000  8.6999e-03  9.3694e-03  0.9285     -0.241606   3.9595e-02  4.1385e-02  0.9568    16.388%
+    1.00000  2.2996e-03  2.3423e-03  0.9817     -0.270969   1.0233e-02  1.0346e-02  0.9890     3.776%
+    0.50000  5.8290e-04  5.8559e-04  0.9954     -0.278622   2.5794e-03  2.5865e-03  0.9972     0.926%
+    0.25000  1.4623e-04  1.4640e-04  0.9989     -0.280555   6.4619e-04  6.4663e-04  0.9993     0.230%
+    0.12500  3.6589e-05  3.6599e-05  0.9997     -0.281040   1.6163e-04  1.6166e-04  0.9998     0.058%
+    0.06250  9.1491e-06  9.1498e-06  0.9999     -0.281161   4.0413e-05  4.0415e-05  1.0000     0.014%
+    0.03125  2.2874e-06  2.2874e-06  1.0000     -0.281191   1.0104e-05  1.0104e-05  1.0000     0.004%
+    0.01562  5.7186e-07  5.7186e-07  1.0000     -0.281199   2.5259e-06  2.5259e-06  1.0000     0.001%
+  ratio = gap / predicted, -> 1 as W -> 0
+  overshoot = how much harder grad law turns than nodes
+
+at W = 1 µm, center model vs nodes
+  quadratic  speed 0.0331 µm/s low (1.40%), turning off by 0.0000 rad/s (0.00%)
+  cosine     speed 0.0023 µm/s low (0.10%), turning off by 0.0102 rad/s (3.78%)
+
+all checks passed
+  largest quadratic turning gap 1.4e-14 rad/s (rounding)
+
+saved figures/finite_width.png
