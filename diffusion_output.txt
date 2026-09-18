@@ -1,0 +1,28 @@
+pure 2D translational diffusion: no propulsion, no rotation, no boundaries
+  W = 1 µm, reference D_R = 0.4 1/s -> D_T = W² D_R / 4 = 0.1 µm²/s
+  N = 10,000 particles from the origin, h = 0.02 s, 250 steps to 5 s, seed 2026
+  step sd per coordinate sqrt(2 D_T h) = 0.063246 µm
+
+at the declared comparison time t = 5 s
+                  prediction   estimate       SE       z  inside 95% interval
+  MSD (µm²)           2.0000     1.9791   0.0200   -1.05  yes
+  mean x (µm)         0.0000    -0.0154   0.0099   -1.55  yes
+  mean y (µm)         0.0000     0.0225   0.0100    2.26  NO
+  var x (µm²)         1.0000     0.9853   0.0144   -1.02  yes
+  var y (µm²)         1.0000     0.9932   0.0140   -0.49  yes
+  z = (estimate - prediction) / SE; 95% interval = estimate ± 1.96 SE
+  per-particle values: x² + y² (MSD), x or y (means), squared deviation from mean (variances)
+
+MSD at whole seconds, pointwise (same trajectories -> correlated, not independent tests)
+   t (s)  4 D_T t (µm²)   MSD (µm²)  SE (µm²)       z
+       1         0.4000      0.4019    0.0041    0.47
+       2         0.8000      0.8087    0.0083    1.05
+       3         1.2000      1.2113    0.0123    0.92
+       4         1.6000      1.6024    0.0164    0.15
+       5         2.0000      1.9791    0.0200   -1.05
+
+D_T = 0 control: largest |x| or |y| over all particles + times = 0 µm
+
+all checks passed
+
+saved figures/diffusion.png
