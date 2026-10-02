@@ -1,5 +1,5 @@
-"""Week 5: noisy active motion in a uniform field
-model: independent particles start at the origin facing +x and self-propel at v along
+"""week 5 noisy active motion in a uniform field (+ Week 6 position-update check)
+Model: independent particles start at the origin facing +x and self-propel at v along
 the heading theta, with translational and rotational noise. In a uniform field both
 nodes read v, so vbar = v and the field term Cw (vR - vL)/W vanishes; only Omega0 and
 noise turn the heading.
@@ -7,6 +7,7 @@ noise turn the heading.
 Checks
   1. orientation memory, Omega0 = 0: <cos(theta(t) - theta(0))> vs exp(-D_R t)
   2. noise off: reproduces Week 2's forward Euler (trajectory.py), straight run + circle
+  3. Week 6, Omega0 = 0: mean x(T) vs continuous time + the left-endpoint sum the update implies
 
 µm, s, rad. Illustrative values, not measurements.
 """
@@ -25,7 +26,7 @@ N = 10_000  # particles
 h = 0.025  # s
 T = 5.0  # s
 tc = 1.25  # s, declared comparison time, D_R t = 0.5
-seed = 2027  # Week 4 used 2026 -> separate stream
+seed = 2027  # Week 4 used 2026 -> distinct seed
 
 
 def simulate(v, omega0, DT, DR, h, T, N, seed):
@@ -174,6 +175,85 @@ print(
 )
 print()
 
+# %% Week 6: position update vs continuous time, mean forward displacement at T, Omega0 = 0
+# continuous: E[x(T)] = v (1 - e^(-D_R T)) / D_R
+# update uses theta[i] (step start), theta[i] ~ N(0, 2 D_R i h) exactly -> E[cos theta[i]] = e^(-D_R i h)
+# -> E[x_h(T)] = v h sum_i e^(-D_R i h), left-endpoint sum, overshoot ~ D_R h / 2
+# fixed before the first run: T, step sizes, N = 10^6 per h, |z| < 1.96 pointwise
+hs3 = (
+    1.25,
+    0.2,
+    0.1,
+    0.05,
+    0.025,
+)  # s, all reach T exactly; 1.25 s = coarse stress case
+N3, batch = (
+    1_000_000,
+    20_000,
+)  # batches <- simulate keeps every step, ~100 MB at 200 steps
+x_cont = v * (1 - np.exp(-DR * T)) / DR
+left = {h3: v * h3 * (1 - np.exp(-DR * T)) / (1 - np.exp(-DR * h3)) for h3 in hs3}
+# seed 2028, distinct from Weeks 4-5; spawn -> NumPy's independent child streams, one per h + batch
+xT = {}  # h -> x(T) of all N3 particles, separate ensemble per h
+for h3, ss in zip(hs3, np.random.SeedSequence(2028).spawn(len(hs3))):
+    parts = []
+    for b in ss.spawn(N3 // batch):
+        _, xb, _, _ = simulate(v, 0.0, DT, DR, h3, T, batch, b)
+        parts.append(
+            xb[-1].copy()
+        )  # copy, not view -> batch's full x history can be freed
+    xT[h3] = np.concatenate(parts)
+
+print(
+    f"mean forward displacement at T = {T:g} s, Omega0 = 0, both noises on, same v, D_T, D_R"
+)
+print(
+    f"  continuous time:        E[x(T)]   = v (1 - exp(-D_R T)) / D_R = {x_cont:.5f} µm"
+)
+print(
+    "  heading at step start:  E[x_h(T)] = v h (1 - exp(-D_R T)) / (1 - exp(-D_R h)), left-endpoint sum"
+)
+print(
+    "  bias = left sum - continuous; SE = sample sd of x(T) / sqrt(N); each row an independent ensemble"
+)
+print(
+    f"  {'h (s)':>7}{'steps':>7}{'N':>11}{'seed':>6}{'left sum (µm)':>15}{'bias (µm)':>11}{'bias (%)':>10}"
+    f"{'mean x (µm)':>13}{'SE (µm)':>10}{'mean - continuous':>19}{'z vs continuous':>17}{'z vs left sum':>15}"
+)
+z_left = []
+rows = [(h, N, seed, x[-1])] + [
+    (h3, N3, 2028, xT[h3]) for h3 in hs3
+]  # first row = Week 5's own run
+for h3, n3, s3, xs in rows:
+    m = xs.mean()
+    se3 = xs.std(ddof=1) / np.sqrt(n3)
+    z_left.append((m - left[h3]) / se3)
+    print(
+        f"  {h3:7g}{round(T / h3):7d}{n3:11,d}{s3:6d}{left[h3]:15.5f}{left[h3] - x_cont:11.5f}"
+        f"{100 * (left[h3] / x_cont - 1):10.3f}{m:13.5f}{se3:10.5f}{m - x_cont:+19.5f}"
+        f"{(m - x_cont) / se3:+17.2f}{z_left[-1]:+15.2f}"
+    )
+print(
+    "  first row: Week 5's N = 10,000 ensemble above; 2028 rows: child streams of SeedSequence(2028)"
+)
+print()
+
+bias = left[h] - x_cont
+print(
+    f"SE vs ensemble size, h = {h:g} s, first N particles of the N = {N3:,} ensemble (nested, not independent)"
+)
+print(
+    f"  {'N':>11}{'mean x (µm)':>13}{'SE (µm)':>10}{'SE sqrt(N) (µm)':>17}{'bias / SE':>11}"
+)
+for n3 in (1_000, 10_000, 100_000, N3):
+    xs = xT[h][:n3]
+    se3 = xs.std(ddof=1) / np.sqrt(n3)
+    print(
+        f"  {n3:11,d}{xs.mean():13.5f}{se3:10.5f}{se3 * np.sqrt(n3):17.3f}{bias / se3:11.2f}"
+    )
+print(f"  bias = {bias:.5f} µm; SE ∝ 1/sqrt(N) -> bias/SE grows as sqrt(N)")
+print()
+
 # %% checks
 # values worked by hand in the brief
 assert np.isclose(DT, 0.1, rtol=0, atol=1e-15)
@@ -195,6 +275,12 @@ assert np.allclose(end_err[:-1] / end_err[1:], 2, rtol=0, atol=0.01), (
 
 # bug guard only, e.g. sqrt(D_R h) for sqrt(2 D_R h) -> C(1.25 s) = 0.779, z ~ +38
 assert abs(z) < 5, "C(1.25 s) > 5 SE from exp(-D_R t)"
+
+# Week 6 hand values: E[x(5 s)] + 0.50% overshoot at h = 0.025 s
+assert np.isclose(x_cont, 4.32332, rtol=0, atol=5e-6)
+assert np.isclose(left[0.025] / x_cont - 1, 0.0050083, rtol=0, atol=5e-8)
+# bug guard only, e.g. theta[i + 1] for theta[i] -> right-endpoint sum, 0.043 µm low at h = 0.025 s (~11 SE)
+assert np.all(np.abs(z_left) < 5), "mean x(T) > 5 SE from the left-endpoint sum"
 
 print("all checks passed")
 print()

@@ -34,6 +34,27 @@ noise off (D_T = D_R = 0), one particle, Week 2 settings: v = 2 µm/s, 0-8 s
   straight run vs x = v t, y = 0, theta = 0: largest |error| over all h + steps = 5.5e-12
   circle error at 8 s = Euler's own finite-step error, compare trajectory_output.txt
 
+mean forward displacement at T = 5 s, Omega0 = 0, both noises on, same v, D_T, D_R
+  continuous time:        E[x(T)]   = v (1 - exp(-D_R T)) / D_R = 4.32332 µm
+  heading at step start:  E[x_h(T)] = v h (1 - exp(-D_R T)) / (1 - exp(-D_R h)), left-endpoint sum
+  bias = left sum - continuous; SE = sample sd of x(T) / sqrt(N); each row an independent ensemble
+    h (s)  steps          N  seed  left sum (µm)  bias (µm)  bias (%)  mean x (µm)   SE (µm)  mean - continuous  z vs continuous  z vs left sum
+    0.025    200     10,000  2027        4.34498    0.02165     0.501      4.34942   0.03965           +0.02609            +0.66          +0.11
+     1.25      4  1,000,000  2028        5.49385    1.17053    27.075      5.49133   0.00356           +1.16800          +328.06          -0.71
+      0.2     25  1,000,000  2028        4.49856    0.17524     4.053      4.49575   0.00390           +0.17242           +44.24          -0.72
+      0.1     50  1,000,000  2028        4.41037    0.08704     2.013      4.41511   0.00393           +0.09178           +23.36          +1.21
+     0.05    100  1,000,000  2028        4.36670    0.04338     1.003      4.37063   0.00395           +0.04731           +11.96          +0.99
+    0.025    200  1,000,000  2028        4.34498    0.02165     0.501      4.34007   0.00397           +0.01675            +4.22          -1.24
+  first row: Week 5's N = 10,000 ensemble above; 2028 rows: child streams of SeedSequence(2028)
+
+SE vs ensemble size, h = 0.025 s, first N particles of the N = 1,000,000 ensemble (nested, not independent)
+            N  mean x (µm)   SE (µm)  SE sqrt(N) (µm)  bias / SE
+        1,000      4.46113   0.12362            3.909       0.18
+       10,000      4.35837   0.03959            3.959       0.55
+      100,000      4.32558   0.01257            3.976       1.72
+    1,000,000      4.34007   0.00397            3.967       5.46
+  bias = 0.02165 µm; SE ∝ 1/sqrt(N) -> bias/SE grows as sqrt(N)
+
 all checks passed
 
 saved figures/active_noise.png
