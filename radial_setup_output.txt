@@ -1,0 +1,97 @@
+radial-study setup, uniform field, noise off: launch, events + matched controls
+  v = 2 µm/s, W = 1 µm, Cw = +1, disk r < 2 µm, boundary r = 10 µm, h = 0.01 s, time limit 30 s
+  launch at (-sqrt(R² - b²), b) heading +x; chiral runs Omega0 = ±0.1 rad/s -> free radius 20 µm
+  events use the vehicle center; each Euler step is a straight segment -> crossings solved per segment
+
+straight paths, Omega0 = 0, h = 0.01 s: rule enters iff |b| < a = 2 µm (tangent = no entry)
+   b (µm)  rule  found  t in, pred (s)  t in, found (s)  closest (µm)  t exit, pred (s)  t exit, found (s)  exit heading (rad)
+        0    in     in        4.000000         4.000000      0.000000         10.000000          10.000000             0.0e+00
+       -1    in     in        4.108912         4.108912      1.000000          9.949874           9.949874             0.0e+00
+      1.5    in     in        4.281992         4.281992      1.500000          9.886860           9.886860             0.0e+00
+     1.99    in     in        4.800123         4.800123      1.990000          9.799995           9.799995             0.0e+00
+        2   out    out            none             none      2.000000          9.797959           9.797959             0.0e+00
+     2.01   out    out            none             none      2.010000          9.795912           9.795912             0.0e+00
+        5   out    out            none             none      5.000000          8.660254           8.660254             0.0e+00
+        9   out    out            none             none      9.000000          4.358899           4.358899             0.0e+00
+  largest |found - predicted| over every event quantity: 1.2e-13 (s, µm, rad)
+  between stored points, h = 0.5 s (step 1 µm), b = 1.995 µm, chord through the disk 0.2827 µm:
+    nearest stored point 2.0051 µm from the center -> a stored-point test finds no entry
+    segment test: entry at 4.828823 s (pred 4.828823), closest 1.995000 µm, largest |found - pred| 0.0e+00
+  launch on the boundary: largest |r - R| at t = 0 is 0.0e+00 µm; 'first stored r >= R' would exit every launch at t = 0 s
+    outward-crossing rule: earliest first exit 4.358899 s (b = 9 µm, short chord)
+
+free circles, h = 0.01 s, vs the analytic circle; t in s, closest in µm, heading + exit angle in deg
+   b (µm)  Omega0  pred  found  t in, pred  t in, found  closest, pred  closest, found  t exit, pred  t exit, found  heading, pred    found  exit angle  largest gap
+        0    +0.1   out    out        none         none       2.360680        2.356209      9.272952       9.274951        53.1301  53.1416       53.08      6.4e-03
+     -1.5    +0.1    in     in    4.055566     4.054981       0.976177        0.971464      9.816135       9.817725        56.2423  56.2514       47.57      6.2e-03
+      1.5    -0.1    in     in    4.055566     4.054981       0.976177        0.971464      9.816135       9.817725       -56.2423 -56.2514      -47.57      6.2e-03
+      1.5    +0.1   out    out        none         none       3.664319        3.660141      8.620364       8.622684        49.3910  49.4043       57.97      6.5e-03
+    -4.25    +0.1    in     in    4.797831     4.804063       1.834098        1.839079     10.432566      10.433019        59.7742  59.7768       34.57      7.9e-03
+        0    +0.8   out    out        none         none       7.807764        7.798057      3.314544       3.323959       151.9275 152.3590      151.90      9.7e-03
+  largest gap = largest |found - pred| over all event quantities (s, µm, rad); Euler's own error
+  Omega0 = 0.8: Week 2's reference circle, radius 2.5 µm, never nears the disk + exits on the launch side
+  mirror pair (-1.5, +0.1) / (+1.5, -0.1), reflection y -> -y: largest |x - x'|, |y + y'|, |theta + theta'| over all steps = 0.0e+00
+  same offset +1.5 w/o the chirality flip: closest 3.660 µm vs 0.971 µm -> chirality breaks the up-down symmetry
+
+step refinement, b = -1.5 µm, Omega0 = +0.1 rad/s, found - analytic; analytic: t in 4.055566 s, closest 0.976177 µm, t exit 9.816135 s, heading 0.981613 rad
+      h (s)  steps   t in (s)  closest (µm)  t exit (s)  ratio  exit position (µm)  heading (rad)  heading (deg)
+       0.08    375  -4.47e-03     -3.76e-02    1.27e-02                   6.73e-02       1.27e-03       7.25e-02
+       0.04    750  -2.29e-03     -1.88e-02    6.35e-03  1.994            3.36e-02       6.35e-04       3.64e-02
+       0.02   1500  -1.16e-03     -9.42e-03    3.18e-03  1.998            1.68e-02       3.18e-04       1.82e-02
+       0.01   3000  -5.85e-04     -4.71e-03    1.59e-03  1.998            8.41e-03       1.59e-04       9.11e-03
+      0.005   6000  -2.93e-04     -2.36e-03    7.95e-04  1.999            4.20e-03       7.95e-05       4.56e-03
+     0.0025  12000  -1.47e-04     -1.18e-03    3.98e-04  2.000            2.10e-03       3.98e-05       2.28e-03
+    0.00125  24000  -7.35e-05     -5.89e-04    1.99e-04  2.000            1.05e-03       1.99e-05       1.14e-03
+  exit position = distance between found + analytic exit points
+
+matched uniform-field controls for Week 8: 32 offsets b = -7.75..7.75 µm in 0.5 µm steps, h = 0.01 s, limit 30 s
+  every entry classification matches the analytic path; largest |found - analytic| = 1.3e-02
+                                     Omega0 = 0 rad/s                         Omega0 = +0.1 rad/s                         Omega0 = -0.1 rad/s
+   b (µm)    in closest (µm) t exit (s) heading (deg)    in closest (µm) t exit (s) heading (deg)    in closest (µm) t exit (s) heading (deg)
+    -7.75     -        7.750      6.320         0.000     -        6.221      9.523        54.561     -        8.458      4.481       -25.677
+    -7.25     -        7.250      6.887         0.000     -        5.513      9.904        56.743     -        8.104      4.954       -28.387
+    -6.75     -        6.750      7.378         0.000     -        4.839     10.160        58.213     -        7.746      5.386       -30.857
+    -6.25     -        6.250      7.806         0.000     -        4.194     10.326        59.164     -        7.383      5.784       -33.140
+    -5.75     -        5.750      8.182         0.000     -        3.573     10.423        59.721     -        7.015      6.156       -35.270
+    -5.25     -        5.250      8.511         0.000     -        2.976     10.467        59.970     -        6.643      6.505       -37.271
+    -4.75     -        4.750      8.800         0.000     -        2.398     10.467        59.974     -        6.265      6.835       -39.162
+    -4.25     -        4.250      9.052         0.000     y        1.839     10.433        59.777     -        5.881      7.148       -40.955
+    -3.75     -        3.750      9.270         0.000     y        1.297     10.369        59.412     -        5.491      7.445       -42.659
+    -3.25     -        3.250      9.457         0.000     y        0.770     10.281        58.904     -        5.096      7.729       -44.284
+    -2.75     -        2.750      9.614         0.000     y        0.256     10.171        58.274     -        4.694      7.999       -45.834
+    -2.25     -        2.250      9.744         0.000     y        0.244     10.042        57.535     -        4.286      8.258       -47.313
+    -1.75     y        1.750      9.846         0.000     y        0.732      9.896        56.701     -        3.871      8.504       -48.724
+    -1.25     y        1.250      9.922         0.000     y        1.209      9.736        55.781     -        3.448      8.739       -50.069
+    -0.75     y        0.750      9.972         0.000     y        1.675      9.561        54.780     -        3.017      8.962       -51.348
+    -0.25     y        0.250      9.997         0.000     -        2.131      9.373        53.706     -        2.579      9.174       -52.560
+     0.25     y        0.250      9.997         0.000     -        2.579      9.174        52.560     -        2.131      9.373       -53.706
+     0.75     y        0.750      9.972         0.000     -        3.017      8.962        51.348     y        1.675      9.561       -54.780
+     1.25     y        1.250      9.922         0.000     -        3.448      8.739        50.069     y        1.209      9.736       -55.781
+     1.75     y        1.750      9.846         0.000     -        3.871      8.504        48.724     y        0.732      9.896       -56.701
+     2.25     -        2.250      9.744         0.000     -        4.286      8.258        47.313     y        0.244     10.042       -57.535
+     2.75     -        2.750      9.614         0.000     -        4.694      7.999        45.834     y        0.256     10.171       -58.274
+     3.25     -        3.250      9.457         0.000     -        5.096      7.729        44.284     y        0.770     10.281       -58.904
+     3.75     -        3.750      9.270         0.000     -        5.491      7.445        42.659     y        1.297     10.369       -59.412
+     4.25     -        4.250      9.052         0.000     -        5.881      7.148        40.955     y        1.839     10.433       -59.777
+     4.75     -        4.750      8.800         0.000     -        6.265      6.835        39.162     -        2.398     10.467       -59.974
+     5.25     -        5.250      8.511         0.000     -        6.643      6.505        37.271     -        2.976     10.467       -59.970
+     5.75     -        5.750      8.182         0.000     -        7.015      6.156        35.270     -        3.573     10.423       -59.721
+     6.25     -        6.250      7.806         0.000     -        7.383      5.784        33.140     -        4.194     10.326       -59.164
+     6.75     -        6.750      7.378         0.000     -        7.746      5.386        30.857     -        4.839     10.160       -58.213
+     7.25     -        7.250      6.887         0.000     -        8.104      4.954        28.387     -        5.513      9.904       -56.743
+     7.75     -        7.750      6.320         0.000     -        8.458      4.481        25.677     -        6.221      9.523       -54.561
+  Omega0 = 0: 8 enter, b = -1.75..1.75 µm; 0 without exit by 30 s; latest exit 9.997 s
+  Omega0 = +0.1: 8 enter, b = -4.25..-0.75 µm; 0 without exit by 30 s; latest exit 10.467 s
+  Omega0 = -0.1: 8 enter, b = 0.75..4.25 µm; 0 without exit by 30 s; latest exit 10.467 s
+  analytic window: Omega0 = 0 -> |b| < 2; Omega0 = ±0.1 -> shifted by ∓Omega0 (R² - a²)/(2 v) = ∓2.4 µm:
+    -4.4 < b < -0.4 for +0.1, 0.4 < b < 4.4 for -0.1; -0.1 family = +0.1 family reflected y -> -y, largest |x - x'|, |y + y'| 0.0e+00 µm
+
+no field at all, Omega0 = +0.1 controls judged against a straight-line reference (same b):
+  heading difference at exit 25.68..59.97 deg (= Omega0 t exit; largest |found - analytic| 3.1e-04 rad)
+  entry differs at 10 of 32 offsets: b = -4.25, -3.75, -3.25, -2.75, -2.25, -0.25, 0.25, 0.75, 1.25, 1.75 µm
+  a control compared w/ itself gives 0 (heading + exit time); Week 8's zero-amplitude field run vs its control must give the same
+  time limit 8 s, b = 0, Omega0 = 0 (exit due at 10 s): entry 4.000000 s, closest 0 µm, first exit none -> heading difference vs control nan
+
+all checks passed
+
+saved figures/radial_setup.png
