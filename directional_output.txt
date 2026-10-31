@@ -1,0 +1,105 @@
+directional transmission through a tilted speed hill, noise off
+  v0(x, y) = 2 + A max(1 - r²/L², 0)³ (1 + eps x/L) µm/s, A = 2 µm/s, L = 6 µm; eps = 0, ±0.75; uniform control A = 0
+  W = 1 µm, Cw = +1, Omega0 = 0; launch circle r0 = 9 µm, exit circle R = 10 µm; h = 0.01 s, limit 30 s
+  32 offsets b = -7.75..7.75 µm; left launch (-sqrt(r0² - b²), b) heading +x, right launch (+sqrt(r0² - b²), b) heading -x
+  transmitted = first exit on the far half (x > 0 from the left, x < 0 from the right); residence = time with r < L before first exit or the limit
+
+field, eps = 0: min 2 µm/s on the grid; peak 4.0000 µm/s at x = +0.000 µm on y = 0; v0 at (∓3, 0) = 2.8438, 2.8438 µm/s
+field, eps = +0.75: min 2 µm/s on the grid; peak 4.0875 µm/s at x = +0.682 µm on y = 0; v0 at (∓3, 0) = 2.5273, 3.1602 µm/s
+field, eps = -0.75: min 2 µm/s on the grid; peak 4.0875 µm/s at x = -0.682 µm on y = 0; v0 at (∓3, 0) = 3.1602, 2.5273 µm/s
+  every launch node reads v exactly (r >= 8.5 µm > L)
+
+transmission and residence, every launch in the denominator (32 per row)
+  field        from    transmitted  no exit  on x = 0  smallest far x  mean res  max res  mean |defl|  max |defl|
+                                                                 (µm)       (s)      (s)        (deg)       (deg)
+  uniform      left          32/32        0         0           6.320    3.5436   5.9948         0.00        0.00
+  uniform      right         32/32        0         0           6.320    3.5436   5.9948         0.00        0.00
+  eps = 0      left          32/32        0         0           4.553    2.5601   4.3928        23.05       51.35
+  eps = 0      right         32/32        0         0           4.553    2.5601   4.3928        23.05       51.35
+  eps = +0.75  left          32/32        0         0           5.092    2.6353   4.4236        22.43       49.78
+  eps = +0.75  right         32/32        0         0           3.997    2.4880   4.4003        23.58       53.04
+  eps = -0.75  left          32/32        0         0           3.997    2.4880   4.4003        23.58       53.04
+  eps = -0.75  right         32/32        0         0           5.092    2.6353   4.4236        22.43       49.78
+  far x = exit x measured away from the launch side; defl = exit heading change, right launches reflected in x first, > 0 is counterclockwise in the left launch's frame
+
+right minus left at each offset (right reflected in x); dres = res(right) - res(left); at b is blank (-) when the largest difference rounds to zero
+  field          mean dres  max |dres|   at b  mean |d defl|  max |d defl|   at b  transmission
+                       (s)         (s)   (µm)          (deg)         (deg)   (µm)         R - L
+  uniform         +0.00000     0.00000      -          0.000         0.000      -            +0
+  eps = 0         +0.00000     0.00000      -          0.000         0.000      -            +0
+  eps = +0.75     -0.14726     0.35076   2.25          1.154         3.261   1.75            +0
+  eps = -0.75     +0.14726     0.35076  -2.25          1.154         3.261   1.75            +0
+
+paired launches, eps = +0.75: far x + res in µm and s, defl in deg, -0.000 is rounding; eps = 0 res is the same from both sides
+                from the left         from the right, reflected                  right - left    
+   b (µm)    far x     defl       res    far x     defl       res  res, eps 0      dres    d defl
+    -7.75    6.320    0.000    0.0000    6.320    0.000    0.0000      0.0000   +0.0000    +0.000
+    -7.25    6.887    0.000    0.0000    6.887    0.000    0.0000      0.0000   +0.0000    +0.000
+    -6.75    7.378    0.000    0.0000    7.378    0.000    0.0000      0.0000   +0.0000    +0.000
+    -6.25    7.801   -0.049    0.0000    7.801   -0.049    0.0000      0.0000   +0.0000    -0.000
+    -5.75    8.001   -1.788    1.6230    7.995   -1.795    1.6105      1.6168   -0.0125    -0.008
+    -5.25    7.780   -7.435    2.5535    7.734   -7.542    2.5053      2.5296   -0.0482    -0.106
+    -4.75    7.257  -15.604    2.9805    7.106  -16.031    2.8723      2.9269   -0.1083    -0.428
+    -4.25    6.637  -24.169    3.2422    6.319  -25.093    3.0654      3.1544   -0.1768    -0.924
+    -3.75    6.036  -32.204    3.4389    5.513  -33.701    3.1972      3.3184   -0.2416    -1.497
+    -3.25    5.528  -39.273    3.6072    4.789  -41.357    3.3114      3.4594   -0.2958    -2.084
+    -2.75    5.183  -44.994    3.7633    4.242  -47.632    3.4290      3.5963   -0.3342    -2.638
+    -2.25    5.092  -48.816    3.9148    3.997  -51.899    3.5641      3.7401   -0.3508    -3.083
+    -1.75    5.395  -49.779    4.0650    4.245  -53.040    3.7293      3.8982   -0.3357    -3.261
+    -1.25    6.294  -46.138    4.2113    5.281  -48.986    3.9371      4.0735   -0.2743    -2.848
+    -0.75    7.931  -34.979    4.3410    7.354  -36.467    4.1864      4.2557   -0.1546    -1.487
+    -0.25    9.688  -13.613    4.4236    9.609  -13.718    4.4003      4.3928   -0.0233    -0.105
+     0.25    9.688   13.613    4.4236    9.609   13.718    4.4003      4.3928   -0.0233    +0.105
+     0.75    7.931   34.979    4.3410    7.354   36.467    4.1864      4.2557   -0.1546    +1.487
+     1.25    6.294   46.138    4.2113    5.281   48.986    3.9371      4.0735   -0.2743    +2.848
+     1.75    5.395   49.779    4.0650    4.245   53.040    3.7293      3.8982   -0.3357    +3.261
+     2.25    5.092   48.816    3.9148    3.997   51.899    3.5641      3.7401   -0.3508    +3.083
+     2.75    5.183   44.994    3.7633    4.242   47.632    3.4290      3.5963   -0.3342    +2.638
+     3.25    5.528   39.273    3.6072    4.789   41.357    3.3114      3.4594   -0.2958    +2.084
+     3.75    6.036   32.204    3.4389    5.513   33.701    3.1972      3.3184   -0.2416    +1.497
+     4.25    6.637   24.169    3.2422    6.319   25.093    3.0654      3.1544   -0.1768    +0.924
+     4.75    7.257   15.604    2.9805    7.106   16.031    2.8723      2.9269   -0.1083    +0.428
+     5.25    7.780    7.435    2.5535    7.734    7.542    2.5053      2.5296   -0.0482    +0.106
+     5.75    8.001    1.788    1.6230    7.995    1.795    1.6105      1.6168   -0.0125    +0.008
+     6.25    7.801    0.049    0.0000    7.801    0.049    0.0000      0.0000   +0.0000    +0.000
+     6.75    7.378    0.000    0.0000    7.378    0.000    0.0000      0.0000   +0.0000    +0.000
+     7.25    6.887    0.000    0.0000    6.887    0.000    0.0000      0.0000   +0.0000    +0.000
+     7.75    6.320    0.000    0.0000    6.320    0.000    0.0000      0.0000   +0.0000    +0.000
+  share of sum |dres| carried by the largest 2, 4, 8 offsets: 0.15, 0.29, 0.56; sign of dres: 24 negative, 0 positive, 8 zero
+
+check 1, uniform field: largest |res - 2 sqrt(L² - b²)/v| over both sides = 4.4e-14 s
+check 2, reflection x -> -x: uniform and eps = 0, left vs reflected right: largest gap in exit t, y, far x, deflection, res = 4.8e-14
+  eps = +0.75 left vs eps = -0.75 right reflected, and the reverse: 1.6e-13
+check 3, reflection y -> -y, every field and side: largest gap (b vs -b) in far x, deflection, res, exit t = 7.1e-14
+
+check 4, step refinement, eps = +0.75, all 64 launches; res in s
+     h (s)  transmitted L, R  mean res L  mean res R   mean dres  max |dres|  max |change in dres| vs h/4
+      0.01          32, 32        2.63526     2.48801    -0.14726     0.35076                      0.00225
+     0.005          32, 32        2.63448     2.48686    -0.14762     0.35155                      0.00075
+    0.0025          32, 32        2.63408     2.48629    -0.14780     0.35195                      0.00000
+  successive-change ratios (mean res L, R, dres): 2.001, 2.000, 1.998 (2 for first order)
+  extrapolated 2E(h/4) - E(h/2): mean res L 2.63369, R 2.48571, mean dres -0.14798 s
+
+check 5, 160 offsets at 0.1 µm spacing, eps = +0.75, h = 0.01 s
+  transmitted: left 160/160, right 160/160; smallest far x 3.997 µm
+  mean res L 2.62697, R 2.47971, mean dres -0.14726 s; dres < 0 at 120, > 0 at 0, = 0 at 40 offsets
+  the 32 coarse offsets inside this grid reproduce the main run to 0.0e+00
+
+check 6, reversal, eps = +0.75: every exit restarted with heading + pi and stopped at its first outward crossing of r0 = 9 µm; compared with the launch point and heading + pi
+     h (s)  largest miss (µm)  heading (deg)  |res back - res out| (s)
+      0.01           1.00e-01       4.75e-01                  8.53e-03
+     0.005           5.01e-02       2.37e-01                  4.26e-03
+    0.0025           2.50e-02       1.18e-01                  2.13e-03
+  ratios (miss, heading, res), h to h/2: 2.00, 2.00, 2.00; h/2 to h/4: 2.00, 2.00, 2.00 (2 for first order)
+  a beam that retraces the left beam backwards arrives from the right with headings 180 deg -49.8..+49.8 deg; the fresh right beam arrives at 180 deg at every offset
+
+extra, amplitude scan at eps = +0.75 (outside the main result): defl from the left, and right minus left
+   A (µm/s)  max |defl| (deg)     / A  mean dres (s)      / A  max |d defl| (deg)    / A²
+     0.0625             2.815   45.04       -0.00507  -0.0811              0.0127   3.246
+      0.125             5.483   43.86       -0.01033  -0.0826              0.0477   3.055
+       0.25            10.417   41.67       -0.02122  -0.0849              0.1691   2.706
+        0.5            18.926   37.85       -0.04332  -0.0866              0.5338   2.135
+          1            31.969   31.97       -0.08446  -0.0845              1.4874   1.487
+          2            49.779   24.89       -0.14726  -0.0736              3.2613   0.815
+
+saved figures/directional.png
