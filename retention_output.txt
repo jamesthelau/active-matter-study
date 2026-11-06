@@ -1,0 +1,131 @@
+does crossed (inward-steering) wiring raise disk entry, retention after entry, or both?
+  v0(r) = 2 + A max(1 - r²/L², 0)³ µm/s, L = 6 µm; conditions: uniform (A = 0), hill A = 2 µm/s with straight (Cw = +1) and crossed (Cw = -1) wiring
+  W = 1 µm, Omega0 = 0; launch on r0 = 9 µm at (-sqrt(r0² - b²), b), heading +x; 32 offsets b = -7.75..7.75 µm; h = 0.01 s
+  entry clock: first entry into r < 2 µm before the first outward crossing of R = 10 µm (miss) or 30 s (timeout)
+  escape clock: from entry to the first later outward crossing of r = 6 µm; 20 s per entrant, then censored
+
+turning at Module 1's state, center (0, 1.5) µm, heading 0: left node (0, 2), right node (0, 1)
+  readings vL = 3.4047, vR = 3.8379 µm/s and mean 3.6213 µm/s under either wiring
+  straight: dθ/dt = +0.4333 rad/s, counterclockwise, away from the center; crossed: -0.4333 rad/s, clockwise, toward it
+  ray limit (W -> 0): d(r v0)/dr >= 0.694 µm/s on 0 < r < L, so no circular orbit; entry for |b| < 3.405 (crossed), 2 (uniform), 1.175 µm (straight)
+
+noise off, every launch; t_in = entry time from launch, tau = escape time from entry (s)
+   b (µm)               uniform              straight               crossed
+                 t_in       tau        t_in       tau        t_in       tau
+     0.25      3.5061    3.9896      3.1834    2.7103      3.1788    2.7398
+     0.75      3.5573    3.9035      3.2556    2.5080      3.2053    2.7514
+     1.25      3.6758    3.7148                  miss      3.2609    2.7746
+     1.75      3.9300    3.3537                  miss      3.3522    2.8095
+     2.25                  miss                  miss      3.4923    2.8543
+     2.75                  miss                  miss      3.7116    2.8989
+     3.25                  miss                  miss      4.1244    2.8656
+     3.75                  miss                  miss                  miss
+     4.25                  miss                  miss                  miss
+     4.75                  miss                  miss                  miss
+     5.25                  miss                  miss                  miss
+     5.75                  miss                  miss                  miss
+     6.25                  miss                  miss                  miss
+     6.75                  miss                  miss                  miss
+     7.25                  miss                  miss                  miss
+     7.75                  miss                  miss                  miss
+  b < 0 mirrors b > 0 (same states; largest |difference| in t_in, tau = 0.0e+00 s)
+  uniform  :  8/32 enter (b = -1.75..1.75), 24 miss, 0 time out; tau 3.354..3.990 s, mean 3.740 s; still inside at 5, 10, 20 s: 0, 0, 0
+  straight :  4/32 enter (b = -0.75..0.75), 28 miss, 0 time out; tau 2.508..2.710 s, mean 2.609 s; still inside at 5, 10, 20 s: 0, 0, 0
+  crossed  : 14/32 enter (b = -3.25..3.25), 18 miss, 0 time out; tau 2.740..2.899 s, mean 2.813 s; still inside at 5, 10, 20 s: 0, 0, 0
+
+check 1, clocks against the straight uniform path, noise off
+  |b| < 2: largest |t_in - exact| = 5.2e-14 s, |tau - exact| = 2.0e-14 s over 8 entrants; the rest miss: True
+  b = 0 (extra launch): t_in = 3.500000000000 s, tau = 4.000000000000 s (exact 3.5, 4)
+  with a 3.5 s window instead of 20 s: censored at b = -1.25, -0.75, -0.25, 0.25, 0.75, 1.25 (exact tau > 3.5 there); others keep tau to 1.7e-14 s
+  step refinement, noise off, every launch and condition:
+      h (s)    entrants uniform   entrants straight    entrants crossed   max |tau - tau(h/4)| (s)
+       0.01                   8                   4                  14                    0.00454
+      0.005                   8                   4                  14                    0.00145
+     0.0025                   8                   4                  14                    0.00000
+  largest tau change h to h/2 over h/2 to h/4: 2.13 (2 for first order); no entry changes (asserted)
+
+with noise: D_R = 0.04 1/s, D_T = W² D_R/4 = 0.01 µm²/s; 2000 replicates x 32 offsets = 64000 launches, the same increments for all three conditions; SeedSequence(2030)
+
+entry clock, fractions of all launches; ± is 1 SE over replicates
+                       entered            missed   timed out  latest entry (s)
+  uniform       0.2543 ± 0.0016    0.7457 ± 0.0016       0/64000         13.32
+  straight      0.1522 ± 0.0014    0.8478 ± 0.0014       0/64000          5.60
+  crossed       0.4251 ± 0.0017    0.5749 ± 0.0017       0/64000         12.69
+  paired differences in P(enter), and launches gained / lost:
+    crossed - uniform: +0.1708 ± 0.0014; enter only under crossed 10933, only under uniform 0
+    straight - uniform: -0.1021 ± 0.0012; enter only under straight 23, only under uniform 6555
+    crossed - straight: +0.2729 ± 0.0017; enter only under crossed 17465, only under straight 0
+
+escape clock, entrants only; S(t) = fraction not yet escaped through r = 6 µm at t after entry
+  ± is 1 SE treating entrants as independent launches; counts in brackets
+             entrants                S(5 s)               S(10 s)               S(20 s)    mean min(tau, 20 s)  median tau  max escaped
+  uniform       16276   0.0009 ± 0.0002 ( 14)   0.0000 ± 0.0000 (  0)   0.0000 ± 0.0000 (  0)          3.768 ± 0.003       3.847         6.36
+  straight       9744   0.0000 ± 0.0000 (  0)   0.0000 ± 0.0000 (  0)   0.0000 ± 0.0000 (  0)          2.558 ± 0.002       2.596         3.24
+  crossed       27209   0.0041 ± 0.0004 (112)   0.0003 ± 0.0001 (  8)   0.0000 ± 0.0000 (  0)          2.898 ± 0.002       2.824        11.66
+  cutoffs: still inside at 20 s after entry, each observed 20 s from its own entry: uniform 0, straight 0, crossed 0; timed out before entry, observed 30 s from launch: uniform 0, straight 0, crossed 0
+  every entrant, the latest included, was followed until escape or the end of its window (asserted)
+
+same launches entering under both conditions: paired difference in min(tau, 20 s); ± is 1 SE
+  crossed - uniform: 16276 launches; means 2.845, 3.768 s; difference -0.923 ± 0.003 s; crossed longer for 0.022 of them
+  straight - uniform: 9721 launches; means 2.559, 3.925 s; difference -1.366 ± 0.002 s; straight longer for 0.000 of them
+  crossed - straight: 9744 launches; means 2.821, 2.558 s; difference +0.263 ± 0.003 s; crossed longer for 0.938 of them
+
+per offset: P(enter) from 2000 launches each, and mean min(tau, 20 s) over that offset's entrants (blank under 20 entrants)
+   b (µm)     P uniform    P straight     P crossed     tau uniform    tau straight     tau crossed
+    -7.75        0.0185        0.0075        0.0425           3.891                           3.015
+    -7.25        0.0330        0.0165        0.0825           3.679           2.502           2.916
+    -6.75        0.0505        0.0205        0.1190           3.705           2.530           2.967
+    -6.25        0.0665        0.0340        0.1670           3.814           2.579           2.948
+    -5.75        0.1075        0.0530        0.2335           3.716           2.529           2.951
+    -5.25        0.1460        0.0760        0.2795           3.704           2.517           2.878
+    -4.75        0.1735        0.0940        0.3285           3.752           2.560           2.915
+    -4.25        0.2180        0.1285        0.4015           3.767           2.530           2.900
+    -3.75        0.2505        0.1460        0.4585           3.756           2.565           2.902
+    -3.25        0.3230        0.1915        0.5405           3.756           2.564           2.898
+    -2.75        0.3675        0.2195        0.6065           3.756           2.547           2.884
+    -2.25        0.4010        0.2545        0.6440           3.799           2.565           2.888
+    -1.75        0.4305        0.2625        0.6815           3.787           2.564           2.902
+    -1.25        0.4725        0.3045        0.7250           3.785           2.553           2.888
+    -0.75        0.4900        0.3030        0.7315           3.778           2.560           2.892
+    -0.25        0.4960        0.3285        0.7605           3.809           2.577           2.887
+     0.25        0.4880        0.3100        0.7475           3.793           2.564           2.883
+     0.75        0.5125        0.3205        0.7565           3.770           2.573           2.881
+     1.25        0.4700        0.3020        0.7170           3.798           2.569           2.894
+     1.75        0.4545        0.2770        0.6905           3.767           2.562           2.891
+     2.25        0.4075        0.2415        0.6570           3.757           2.552           2.900
+     2.75        0.3500        0.2080        0.5985           3.747           2.548           2.908
+     3.25        0.3215        0.1865        0.5315           3.754           2.564           2.890
+     3.75        0.2725        0.1595        0.4680           3.737           2.543           2.917
+     4.25        0.2215        0.1205        0.3970           3.750           2.564           2.909
+     4.75        0.1740        0.0965        0.3385           3.725           2.532           2.889
+     5.25        0.1340        0.0775        0.2595           3.747           2.531           2.897
+     5.75        0.1050        0.0475        0.2255           3.677           2.527           2.927
+     6.25        0.0790        0.0375        0.1755           3.725           2.516           2.877
+     6.75        0.0560        0.0280        0.1180           3.747           2.532           2.898
+     7.25        0.0320        0.0155        0.0750           3.763           2.554           2.911
+     7.75        0.0155        0.0040        0.0470           3.815                           2.976
+
+the 8 longest crossed-wiring stays (main stream replayed with identical outcomes); net turns = change in polar angle about the center while the escape clock runs, over 2 pi
+  b = -3.25 µm, entry at  4.55 s, tau = 11.66 s, net turns 1.13, closest approach 1.98 µm
+  b = -3.25 µm, entry at  3.76 s, tau = 11.57 s, net turns 1.03, closest approach 1.95 µm
+  b = +2.75 µm, entry at  4.02 s, tau = 11.17 s, net turns 1.24, closest approach 1.66 µm
+  b = +2.25 µm, entry at  4.35 s, tau = 11.07 s, net turns 1.19, closest approach 1.73 µm
+  b = -1.75 µm, entry at  3.60 s, tau = 10.93 s, net turns 1.14, closest approach 1.11 µm
+  b = +4.25 µm, entry at  3.56 s, tau = 10.91 s, net turns 1.37, closest approach 1.61 µm
+  b = -1.25 µm, entry at  3.29 s, tau = 10.44 s, net turns 1.14, closest approach 1.06 µm
+  b = +3.75 µm, entry at  3.55 s, tau = 10.26 s, net turns 1.19, closest approach 1.83 µm
+
+check 2, step refinement with noise: 250 replicates x 32 offsets; h and h/2 use sums of 4 and 2 increments drawn at h/4
+      h (s)      cond  P(enter)  flips vs h/4  entrants   S(5 s)  mean min(tau, 20)  change vs h/4, same launches
+       0.01   uniform    0.2559         7/8000    2047   0.0015              3.771              -0.0005 ± 0.0002
+       0.01  straight    0.1560        13/8000    1248   0.0000              2.550              +0.0013 ± 0.0003
+       0.01   crossed    0.4210        16/8000    3368   0.0053              2.902              -0.0002 ± 0.0003
+      0.005   uniform    0.2560         6/8000    2048   0.0015              3.771              -0.0002 ± 0.0002
+      0.005  straight    0.1551         8/8000    1241   0.0000              2.553              +0.0007 ± 0.0001
+      0.005   crossed    0.4225         4/8000    3380   0.0056              2.902              -0.0001 ± 0.0002
+     0.0025   uniform    0.2567         0/8000    2054   0.0015              3.768              +0.0000 ± 0.0000
+     0.0025  straight    0.1549         0/8000    1239   0.0000              2.553              +0.0000 ± 0.0000
+     0.0025   crossed    0.4230         0/8000    3384   0.0053              2.901              +0.0000 ± 0.0000
+  main-run SEs for comparison, P(enter) / mean min(tau, 20): uniform 0.0016 / 0.003, straight 0.0014 / 0.002, crossed 0.0017 / 0.002
+
+saved figures/retention.png
