@@ -37,6 +37,7 @@ check 1, clocks against the straight uniform path, noise off
   |b| < 2: largest |t_in - exact| = 5.2e-14 s, |tau - exact| = 2.0e-14 s over 8 entrants; the rest miss: True
   b = 0 (extra launch): t_in = 3.500000000000 s, tau = 4.000000000000 s (exact 3.5, 4)
   with a 3.5 s window instead of 20 s: censored at b = -1.25, -0.75, -0.25, 0.25, 0.75, 1.25 (exact tau > 3.5 there); others keep tau to 1.7e-14 s
+  summary of that run: 6 censored entrants, each counted as 3.5 s; mean min(tau, 3.5 s) = 3.463421 s, exact 3.463421 s
   step refinement, noise off, every launch and condition:
       h (s)    entrants uniform   entrants straight    entrants crossed   max |tau - tau(h/4)| (s)
        0.01                   8                   4                  14                    0.00454

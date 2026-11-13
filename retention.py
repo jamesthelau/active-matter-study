@@ -138,17 +138,17 @@ def clocks(b, DR=0.0, rng=None, h=h, m=1, follow=follow, keep=None):
     assert not inside.any() and (state >= 0).all(), (
         "a clock was still running at the end"
     )
-    res = {"state": state, "t_in": t_in, "tau": tau}
+    res = {"state": state, "t_in": t_in, "tau": tau, "follow": follow}
     if keep is not None:
         res["path"] = np.array(track)
     return res
 
 
 def escape(r, j):
-    """entrants of row j: tau capped at follow (censored = follow) and the censored mask"""
+    """entrants of row j: tau capped at that run's follow-up (censored = follow-up) and the censored mask"""
     e = r["state"][j] == 0
     cens = e & np.isnan(r["tau"][j])
-    return np.where(cens, follow, r["tau"][j])[e], cens[e]
+    return np.where(cens, r["follow"], r["tau"][j])[e], cens[e]
 
 
 def mse(q):
@@ -263,6 +263,14 @@ print(
 assert (cut == (tau_exact > 3.5)).all() and np.abs(
     short["tau"][0][ue][~cut] - tau_exact[~cut]
 ).max() < 1e-9
+# ...and through the summary: each censored entrant counts 3.5 s in mean min(tau, 3.5 s), not 20
+tq, cens = escape(short, 0)
+rmst = np.minimum(tau_exact, 3.5).mean()
+print(
+    f"  summary of that run: {cens.sum()} censored entrants, each counted as {tq[cens][0]:g} s; "
+    f"mean min(tau, 3.5 s) = {tq.mean():.6f} s, exact {rmst:.6f} s"
+)
+assert cens.sum() == 6 and (tq[cens] == 3.5).all() and abs(tq.mean() - rmst) < 1e-9
 
 # step refinement, noise off: same entrants, tau changing at first order
 print("  step refinement, noise off, every launch and condition:")
@@ -607,20 +615,23 @@ ax.legend(loc="upper center", fontsize=8, ncol=2, framealpha=0.95)
 ax = fig.add_subplot(gs[2, :2])
 for j in range(3):
     tq, cens = escape(run, j)
-    ts = np.sort(tq)
-    S = 1 - np.arange(1, ts.size + 1) / ts.size
+    ts = np.sort(
+        tq[~cens]
+    )  # censored entrants never step down -> curve ends at their fraction
+    S = 1 - np.arange(1, ts.size + 1) / tq.size
     ax.step(
-        np.r_[0, ts],
-        np.r_[1, S],
+        np.r_[0, ts, follow],
+        np.r_[1, S, cens.mean()],
         where="post",
         color=col[j],
         lw=1.4,
         label=f"{names[j].capitalize()}, {tq.size} entrants",
     )
-    to = np.sort(off["tau"][j][off["state"][j] == 0])
+    to, cens = escape(off, j)
+    S = 1 - np.arange(1, (~cens).sum() + 1) / to.size
     ax.step(
-        np.r_[0, to],
-        np.r_[1, 1 - np.arange(1, to.size + 1) / to.size],
+        np.r_[0, np.sort(to[~cens]), follow],
+        np.r_[1, S, cens.mean()],
         where="post",
         color=col[j],
         lw=0.9,

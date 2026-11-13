@@ -1,0 +1,67 @@
+where is a parallel beam narrowest in the parabolic field?
+  v0(y) = 2 + 0.15 y² µm/s, W = 1 µm, straight wiring, Omega0 = 0, no noise; launch at x = 0 heading +x
+  beams uniform in y0 over [-a, a], a = 1, 0.1 µm: 200 rays at bin midpoints, weight 1/200; h = 0.0025 s; planes x = 0..8 µm every 0.01 µm
+  near-axis prediction f0 = (pi/2) sqrt(v*/(2k)) = 4.093625 µm, v* = vmin + k W²/4 = 2.0375 µm/s
+
+a = 1 µm: launch width 0.577343 µm (midpoint rule 0.577343, continuous a/sqrt(3) = 0.577350)
+  rays reaching each plane: fewest 200, most 200 of 200; largest |centroid| 1.1e-16 µm
+  axis crossings of single rays: x = 4.093631 (innermost) to 4.129774 µm (outermost, |y0| = 0.995)
+    x (µm)   width (µm)  / launch
+         0     0.577343    1.0000
+         1     0.537188    0.9304
+         2     0.420712    0.7287
+         3     0.242036    0.4192
+         4     0.026020    0.0451
+         5     0.194436    0.3368
+         6     0.384791    0.6665
+         7     0.517860    0.8970
+         8     0.576903    0.9992
+  first width minimum, plane spacing refined around it:
+   spacing (µm)    x_min (µm)  x_min - f0 (µm)  min width (µm)
+           0.01      4.120000         0.026375      2.3590e-03
+          0.001      4.116000         0.022375      2.1445e-03
+         0.0001      4.115600         0.021975      2.1426e-03
+          1e-05      4.115600         0.021975      2.1426e-03
+          1e-06      4.115602         0.021977      2.1426e-03
+
+a = 0.1 µm: launch width 0.057734 µm (midpoint rule 0.057734, continuous a/sqrt(3) = 0.057735)
+  rays reaching each plane: fewest 200, most 200 of 200; largest |centroid| 1.5e-17 µm
+  axis crossings of single rays: x = 4.093630 (innermost) to 4.093990 µm (outermost, |y0| = 0.0995)
+    x (µm)   width (µm)  / launch
+         0     0.057734    1.0000
+         1     0.053558    0.9277
+         2     0.041587    0.7203
+         3     0.023556    0.4080
+         4     0.002082    0.0361
+         5     0.019711    0.3414
+         6     0.038651    0.6695
+         7     0.051980    0.9003
+         8     0.057758    1.0004
+  first width minimum, plane spacing refined around it:
+   spacing (µm)    x_min (µm)  x_min - f0 (µm)  min width (µm)
+           0.01      4.090000        -0.003625      8.5421e-05
+          0.001      4.094000         0.000375      3.9738e-06
+         0.0001      4.093800         0.000175      2.3680e-06
+          1e-05      4.093850         0.000225      2.1119e-06
+          1e-06      4.093848         0.000223      2.1116e-06
+
+narrowing the launch by 10x: (x_min - f0) shrinks 98.6x, min width 1015x (a², a³: 100, 1000)
+
+check, uniform field (k = 0): rays reaching 200/200; largest |width - launch width| over all planes = 0.0e+00 µm
+
+refinement; 'change' = minus the last row of its block
+     h (s)       a = 1 µm: x_min - f0    change   min width   change     a = 0.1 µm: x_min - f0    change   min width   change
+      0.01                   0.022165  +2.2e-04  2.1636e-03   +1.23%                   0.000303  +8.5e-05  2.1316e-06   +1.19%
+     0.005                   0.022029  +8.5e-05  2.1496e-03   +0.57%                   0.000239  +2.1e-05  2.1183e-06   +0.55%
+    0.0025                   0.021977  +3.3e-05  2.1426e-03   +0.24%                   0.000223  +5.0e-06  2.1116e-06   +0.24%
+   0.00125                   0.021954  +1.0e-05  2.1391e-03   +0.08%                   0.000219  +1.0e-06  2.1083e-06   +0.08%
+  0.000625                   0.021944  +0.0e+00  2.1374e-03   +0.00%                   0.000218  +0.0e+00  2.1066e-06   +0.00%
+
+    N rays       a = 1 µm: x_min - f0    change   min width   change     a = 0.1 µm: x_min - f0    change   min width   change
+        50                   0.021957  -2.1e-05  2.1369e-03   -0.28%                   0.000223  +0.0e+00  2.1060e-06   -0.28%
+       100                   0.021973  -5.0e-06  2.1415e-03   -0.07%                   0.000223  +0.0e+00  2.1105e-06   -0.07%
+       200                   0.021977  -1.0e-06  2.1426e-03   -0.02%                   0.000223  +0.0e+00  2.1116e-06   -0.02%
+       400                   0.021978  +0.0e+00  2.1429e-03   -0.00%                   0.000223  +0.0e+00  2.1119e-06   -0.00%
+       800                   0.021978  +0.0e+00  2.1430e-03   +0.00%                   0.000223  +0.0e+00  2.1119e-06   +0.00%
+
+saved figures/beam_focus.png
