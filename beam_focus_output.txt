@@ -64,4 +64,40 @@ refinement; 'change' = minus the last row of its block
        400                   0.021978  +0.0e+00  2.1429e-03   -0.00%                   0.000223  +0.0e+00  2.1119e-06   -0.00%
        800                   0.021978  +0.0e+00  2.1430e-03   +0.00%                   0.000223  +0.0e+00  2.1119e-06   +0.00%
 
+Week 13: headings uniform over ±sqrt(3) s (RMS s), independent of height; a = 1 µm, 200 heights x 20 headings at bin midpoints -> sampled RMS s sqrt(1 - 1/M²) = 0.99875 s
+  near-focus estimate: width ≈ sqrt(w0² + (s/kappa)²), kappa = pi/(2 f0) = 0.383718 1/µm (1/kappa = 2.6061 µm/rad), w0 = 2.1426e-03 µm (Week 12); the two terms match at s = 0.0471 deg
+  zero spread, 200 x 20 rays: x_min 4.115602 µm, width 2.142637e-03 µm at 1e-6 µm planes (Week 12: 4.115602, 2.142637e-03)
+  every ray reaches every plane, all spreads: 4000 of 4000
+   s (deg)   x_min (µm)  change (µm)  min width (µm)  / parallel  estimate  angle gain (µm/rad)
+         0   4.11560177    +0.00e+00    2.142637e-03     1.00000   1.00000
+      0.01   4.11560178    +1.00e-08    2.193437e-03     1.02371   1.02228               2.6924
+      0.05   4.11560209    +3.20e-07    3.177688e-03     1.48307   1.45829               2.6924
+       0.2   4.11560651    +4.74e-06    9.628108e-03     4.49358   4.36185               2.6925
+  angle gain = sqrt(width² - parallel width²) / sampled RMS heading; near-axis value 1/kappa
+  same quantities at coarser planes (the zoom's own levels):
+   spacing (µm)     0.01 deg: change / parallel     0.05 deg: change / parallel      0.2 deg: change / parallel
+          1e-06            +0.00e+00    1.02371            +0.00e+00    1.48307            +5.00e-06    4.49358
+          1e-07            +0.00e+00    1.02371            +3.00e-07    1.48307            +4.70e-06    4.49358
+          1e-08            +1.00e-08    1.02371            +3.20e-07    1.48307            +4.74e-06    4.49358
+  uniform field (k = 0), s = 0.2 deg: rays reaching 4000/4000; largest |y - (y0 + x tan theta0)| = 1.5e-13 µm
+    exact width 0.577343 µm at x = 0, 0.577519 at x = f0 (+3.05e-04), 0.578016 at x = 8 µm
+
+Week 13 refinement; change in x_min and width / parallel, each against the same row's zero spread; planes to 1e-8 µm
+     h (s)     0.01 deg: change / parallel     0.05 deg: change / parallel      0.2 deg: change / parallel
+      0.01            +1.00e-08    1.02348            +3.30e-07    1.47905            +2.26e-06    4.47231
+     0.005            +2.00e-08    1.02363            +3.20e-07    1.48172            +3.89e-06    4.48644
+    0.0025            +1.00e-08    1.02371            +3.20e-07    1.48307            +4.74e-06    4.49358
+   0.00125            +1.00e-08    1.02375            +3.20e-07    1.48375            +5.15e-06    4.49717
+  0.000625            +1.00e-08    1.02377            +3.30e-07    1.48409            +5.33e-06    4.49897
+
+         M     0.01 deg: change / parallel     0.05 deg: change / parallel      0.2 deg: change / parallel
+        10            +1.00e-08    1.02353            +3.20e-07    1.48003            +4.70e-06    4.47749
+        20            +1.00e-08    1.02371            +3.20e-07    1.48307            +4.74e-06    4.49358
+        40            +1.00e-08    1.02375            +3.20e-07    1.48383            +4.75e-06    4.49759
+
+         N     0.01 deg: change / parallel     0.05 deg: change / parallel      0.2 deg: change / parallel
+       100            +2.00e-08    1.02373            +3.20e-07    1.48351            +4.74e-06    4.49586
+       200            +1.00e-08    1.02371            +3.20e-07    1.48307            +4.74e-06    4.49358
+       400            +1.00e-08    1.02370            +3.10e-07    1.48297            +4.74e-06    4.49301
+
 saved figures/beam_focus.png

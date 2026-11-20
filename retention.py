@@ -1,4 +1,4 @@
-"""11, does inward steering raise entry into the disk, retention after entry, or both
+"""week 11, does inward steering raise entry into the disk, retention after entry, or both?
 Back to the symmetric hill of Weeks 8-9, v0(r) = v + A max(1 - r²/L², 0)³ with v = A = 2 µm/s,
 L = 6 µm, W = 1 µm and Omega0 = 0. Three conditions share every launch and, once noise is on,
 every increment: the uniform control (A = 0), the hill with straight wiring (Cw = +1) and the
@@ -620,7 +620,7 @@ for j in range(3):
     )  # censored entrants never step down -> curve ends at their fraction
     S = 1 - np.arange(1, ts.size + 1) / tq.size
     ax.step(
-        np.r_[0, ts, follow],
+        np.r_[0, ts, run["follow"]],
         np.r_[1, S, cens.mean()],
         where="post",
         color=col[j],
@@ -630,7 +630,7 @@ for j in range(3):
     to, cens = escape(off, j)
     S = 1 - np.arange(1, (~cens).sum() + 1) / to.size
     ax.step(
-        np.r_[0, np.sort(to[~cens]), follow],
+        np.r_[0, np.sort(to[~cens]), off["follow"]],
         np.r_[1, S, cens.mean()],
         where="post",
         color=col[j],

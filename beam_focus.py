@@ -8,6 +8,10 @@ centroid there.
 Beams uniform in launch height over |y0| <= a, a = 1 and 0.1 µm. N rays at the midpoints of N equal
 bins, weight 1/N each, stand in for the uniform distribution (midpoint rule).
 
+Week 13 (added 2026-12-10): the a = 1 µm beam with launch headings spread too. Heading uniform over
+±sqrt(3) s, so s is its RMS, independent of height; s = 0, 0.01, 0.05, 0.2 deg. Every one of the N
+heights is paired with each of M midpoint headings, weight 1/(N M).
+
 Units µm, s, rad. Field values illustrative, not measured.
 """
 
@@ -23,14 +27,23 @@ T = 4.5  # s; slowest ray still passes x = 8 µm
 N = 200  # rays per beam
 widths = (1.0, 0.1)  # µm, beam half-widths a
 X = np.linspace(0, 8, 801)  # µm, planes every 0.01 µm
+spreads = (0.0, 0.01, 0.05, 0.2)  # deg, Week 13 RMS heading spreads
+M = 20  # headings per launch height, Week 13
 vstar = vmin + k * W**2 / 4
 f0 = np.pi / 2 * np.sqrt(vstar / (2 * k))  # near-axis first crossing, Week 2
 
 
-def beam(a, n=N, h=h, k=k):
-    """Euler for n parallel rays at midpoint heights in [-a, a] -> paths x, y [step, ray]"""
+def launch(a, n, spread=0.0, m=1):
+    """n midpoint heights in [-a, a] x m midpoint headings in ±sqrt(3) spread (rad), every pairing"""
     y = a * (2 * (np.arange(n) + 0.5) / n - 1)
-    x, th = np.zeros(n), np.zeros(n)
+    th = np.sqrt(3) * spread * (2 * (np.arange(m) + 0.5) / m - 1)
+    return np.repeat(y, m), np.tile(th, n)
+
+
+def beam(a, n=N, h=h, k=k, spread=0.0, m=1):
+    """Euler for the rays of launch() -> paths x, y [step, ray]; spread 0, m 1 = parallel beam"""
+    y, th = launch(a, n, spread, m)
+    x = np.zeros(y.size)
     xs, ys = [x], [y]
     steps = round(T / h)
     assert abs(steps * h - T) < 1e-9
@@ -185,6 +198,115 @@ for name, runs in (
         )
     print()
 
+# %% Week 13: how much spread in launch heading can the focus take? a = 1 µm only
+kap = np.pi / (2 * f0)
+x0, w0 = res[1.0][3][-1][1:]  # Week 12, parallel
+print(
+    f"Week 13: headings uniform over ±sqrt(3) s (RMS s), independent of height; a = 1 µm, {N} heights x {M} headings "
+    f"at bin midpoints -> sampled RMS s sqrt(1 - 1/M²) = {np.sqrt(1 - 1 / M**2):.5f} s"
+)
+print(
+    f"  near-focus estimate: width ≈ sqrt(w0² + (s/kappa)²), kappa = pi/(2 f0) = {kap:.6f} 1/µm (1/kappa = "
+    f"{1 / kap:.4f} µm/rad), w0 = {w0:.4e} µm (Week 12); the two terms match at s = {np.degrees(kap * w0):.4f} deg"
+)
+
+# zero spread through the M-heading path (each height repeated M times) -> Week 12's numbers again
+rows = narrowest(*beam(1.0, m=M), dx_end=1e-8)
+print(
+    f"  zero spread, {N} x {M} rays: x_min {rows[4][1]:.6f} µm, width {rows[4][2]:.6e} µm at 1e-6 µm planes "
+    f"(Week 12: {x0:.6f}, {w0:.6e})"
+)
+assert rows[4][1] == x0 and abs(rows[4][2] / w0 - 1) < 1e-12
+
+# planes refined to 1e-8 µm here: the minimum barely moves
+spread_res = {}
+for deg in spreads:
+    xs, ys = beam(1.0, spread=np.radians(deg), m=M)
+    n = width(cut(xs, ys, X))[0]
+    assert n.min() == N * M, "a ray missed a plane"
+    spread_res[deg] = (xs, ys, narrowest(xs, ys, dx_end=1e-8))
+print(f"  every ray reaches every plane, all spreads: {N * M} of {N * M}")
+xr, wr = spread_res[0.0][2][-1][1:]
+print(
+    f"  {'s (deg)':>8}{'x_min (µm)':>13}{'change (µm)':>13}{'min width (µm)':>16}{'/ parallel':>12}{'estimate':>10}"
+    f"{'angle gain (µm/rad)':>21}"
+)
+for deg in spreads:
+    xm, wm = spread_res[deg][2][-1][1:]
+    s = np.radians(deg)
+    gain = (
+        f"{np.sqrt(wm**2 - wr**2) / (s * np.sqrt(1 - 1 / M**2)):21.4f}" if deg else ""
+    )
+    print(
+        f"  {deg:8g}{xm:13.8f}{xm - xr:+13.2e}{wm:16.6e}{wm / wr:12.5f}{np.sqrt(1 + (s / (kap * wr)) ** 2):10.5f}"
+        + gain
+    )
+print(
+    "  angle gain = sqrt(width² - parallel width²) / sampled RMS heading; near-axis value 1/kappa"
+)
+print("  same quantities at coarser planes (the zoom's own levels):")
+print(
+    f"  {'spacing (µm)':>13}"
+    + "".join(
+        f"{format(d, 'g') + ' deg: change':>21}{'/ parallel':>11}" for d in spreads[1:]
+    )
+)
+for i in (4, 5, 6):
+    print(
+        f"  {spread_res[0.0][2][i][0]:13g}"
+        + "".join(
+            f"{spread_res[d][2][i][1] - spread_res[0.0][2][i][1]:+21.2e}{spread_res[d][2][i][2] / spread_res[0.0][2][i][2]:11.5f}"
+            for d in spreads[1:]
+        )
+    )
+
+# uniform field: straight rays, y = y0 + x tan(theta0) exactly
+s = np.radians(spreads[-1])
+y0, th0 = launch(1.0, N, s, M)
+exact = y0 + X[:, None] * np.tan(th0)
+xs, ys = beam(1.0, k=0.0, spread=s, m=M)
+Y = cut(xs, ys, X)
+we = width(exact)[2]
+wf = width((y0 + f0 * np.tan(th0))[None])[2][0]
+print(
+    f"  uniform field (k = 0), s = {spreads[-1]:g} deg: rays reaching {width(Y)[0].min()}/{N * M}; largest "
+    f"|y - (y0 + x tan theta0)| = {np.abs(Y - exact).max():.1e} µm"
+)
+print(
+    f"    exact width {we[0]:.6f} µm at x = 0, {wf:.6f} at x = f0 ({wf / we[0] - 1:+.2e}), {we[-1]:.6f} at x = {X[-1]:g} µm"
+)
+assert width(Y)[0].min() == N * M and np.abs(Y - exact).max() < 1e-12
+print()
+
+# refinement: each row against its own zero spread
+print(
+    "Week 13 refinement; change in x_min and width / parallel, each against the same row's zero spread; planes to 1e-8 µm"
+)
+for name, runs in (
+    ("h (s)", [(hh, hh, N, M) for hh in (0.01, 0.005, 0.0025, 0.00125, 0.000625)]),
+    ("M", [(mm, h, N, mm) for mm in (10, 20, 40)]),
+    ("N", [(nn, h, nn, M) for nn in (100, 200, 400)]),
+):
+    print(
+        f"  {name:>8}"
+        + "".join(
+            f"{format(d, 'g') + ' deg: change':>21}{'/ parallel':>11}"
+            for d in spreads[1:]
+        )
+    )
+    for key, hh, nn, mm in runs:
+        r = [
+            narrowest(*beam(1.0, nn, hh, spread=np.radians(d), m=mm), dx_end=1e-8)[-1][
+                1:
+            ]
+            for d in spreads
+        ]
+        print(
+            f"  {key:8g}"
+            + "".join(f"{xm - r[0][0]:+21.2e}{wm / r[0][1]:11.5f}" for xm, wm in r[1:])
+        )
+    print()
+
 # %% figure
 os.makedirs("figures", exist_ok=True)
 plt.rcParams.update(
@@ -198,7 +320,9 @@ plt.rcParams.update(
 )
 ink, grid, light = "#52514e", "#e6e5e0", "#9c9a92"
 col = {1.0: "#257de0", 0.1: "#f47230"}
-fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16, 4.8), layout="constrained")
+fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(
+    2, 2, figsize=(13, 10), layout="constrained"
+)
 
 # (a) wide beam: every 10th ray, ±1 RMS width about the centroid
 xs, ys, s, rows = res[1.0]
@@ -265,8 +389,37 @@ ax3.set_title(
 )
 ax3.legend(loc="upper center", fontsize=8, framealpha=0.95)
 
+# (d) Week 13: a = 1 µm with heading spread
+Xz = f0 + np.linspace(-0.03, 0.07, 400)
+for deg, c in zip(spreads, (ink, "#a9cbf2", "#5d9be3", "#1d4f91")):
+    xs, ys, rows = spread_res[deg]
+    ax4.plot(
+        Xz - f0,
+        width(cut(xs, ys, Xz))[2] * 1e3,
+        color=c,
+        lw=1.4,
+        label=f"$s$ = {deg:g}°",
+    )
+    ax4.plot(rows[-1][1] - f0, rows[-1][2] * 1e3, "o", color=c, ms=5)
+    est = np.hypot(wr, np.radians(deg) / kap) * 1e3
+    ax4.plot(
+        rows[-1][1] - f0 + np.array([-0.012, 0.012]),
+        [est, est],
+        color=c,
+        lw=1.2,
+        ls=(0, (2, 1.5)),
+    )
+ax4.axvline(0, color=ink, lw=0.9, ls="--")
+ax4.set(xlabel="$x - f_0$ (µm)", ylabel="RMS width (nm)", ylim=(0, None))
+ax4.grid(True, color=grid, lw=0.8)
+ax4.set_title(
+    "(d) $a$ = 1 µm, launch headings uniform with RMS spread $s$\n"
+    "Dots: minima (10$^{-8}$ µm planes); dashes: $\\sqrt{w_0^2 + (s/\\kappa)^2}$"
+)
+ax4.legend(loc="lower left", fontsize=8, framealpha=0.95)
+
 fig.suptitle(
-    rf"Finite parallel beams in $v_0(y)$ = {vmin:g} + {k:g}$y^2$ µm/s, $W$ = {W:g} µm, $\Omega_0$ = 0, no noise",
+    rf"Finite beams in $v_0(y)$ = {vmin:g} + {k:g}$y^2$ µm/s, $W$ = {W:g} µm, $\Omega_0$ = 0, no noise",
     fontsize=11,
 )
 fig.savefig("figures/beam_focus.png")
