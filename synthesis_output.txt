@@ -1,0 +1,69 @@
+Weeks 8-13 synthesis: plotted values, each with the output line it was read from
+  e.g. radial_noise:19 = radial_noise_output.txt, line 19
+  run settings: radial_field_output.txt:1-3, radial_noise_output.txt:1-5, directional_output.txt:1-5, retention_output.txt:1-5 + 48, beam_focus_output.txt:1-4 + 67
+  'derived' = computed here from read values; 'tutor' = relayed in the Week 14 brief, not in any file
+
+(a, b) radial hill A = 2 µm/s vs matched uniform control, straight wiring, launch r0 = 9 µm
+  reduction = P(enter r < 2 µm | control) - P(enter | hill) = -dp, each of 32 offsets weighted 1/32;
+  noisy rows 64000 paired launches, ± 1 SE over 2000 replicates; noise-off rows exact (one run per offset)
+  mean |dθ| = hill minus control exit heading on r = 10 µm, over pairs where both exit; |Phi| = field's own turning
+    D_R Omega0  P(ctrl)  P(hill)         reduction  mean |dθ| (deg)  |Phi|    both exit  source
+      0      0   0.2500   0.1250      0.1250 exact      23.05 exact  23.05        32/32  radial_noise:19, 41
+      0   +0.1   0.2500   0.1562      0.0938 exact      23.59 exact  22.84        32/32  radial_noise:20, 42
+      0   -0.1   0.2500   0.1562      0.0938 exact      23.59 exact  22.84        32/32  radial_noise:21, 43
+   0.04      0   0.2526   0.1504   0.1022 ± 0.0012     23.57 ± 0.09  22.52  64000/64000  radial_noise:22, 44
+   0.04   +0.1   0.2557   0.1515   0.1042 ± 0.0012     23.77 ± 0.09  22.33  63994/64000  radial_noise:23, 45
+   0.04   -0.1   0.2543   0.1513   0.1030 ± 0.0012     24.03 ± 0.09  22.40  63997/64000  radial_noise:24, 46
+    0.4      0   0.2328   0.1537   0.0791 ± 0.0013     23.87 ± 0.14  17.14  63437/64000  radial_noise:25, 47
+    0.4   +0.1   0.2273   0.1512   0.0761 ± 0.0013     23.42 ± 0.14  16.87  63333/64000  radial_noise:26, 48
+    0.4   -0.1   0.2314   0.1519   0.0796 ± 0.0013     23.78 ± 0.14  17.13  63277/64000  radial_noise:27, 49
+  Week 8, A = 1 µm/s, noise off, launch on r = 10 µm (hollow markers): reduction, mean |dθ|
+    Omega0    0: 0.0625 (2/32), 14.40 deg  radial_field:13
+    Omega0 +0.1: 0.0625 (2/32), 14.74 deg  radial_field:16
+    Omega0 -0.1: 0.0625 (2/32), 14.74 deg  radial_field:19
+  A = 2, noise off, Week 8 (r = 10) gives the same reductions: 0.1250, 0.0938  radial_field:14, 17
+  chirality, D_R = 0.04: dp(±0.1 pooled) - dp(0) = -0.0015 ± 0.0014  radial_noise:32
+  chirality, D_R = 0.4: dp(±0.1 pooled) - dp(0) = +0.0012 ± 0.0015  radial_noise:34
+  event resolution: dp moves by at most 0.0009 from h = 0.01 s to h/4 (paired)  radial_noise:141-155
+
+(c) tilted hill eps = +0.75, A = 2 µm/s, straight wiring, Omega0 = 0, noise off; h = 0.01 s
+  transmitted = first exit through r = 10 µm on the far half; residence = time with the center in r < 6 µm;
+  means over all 32 launches, 8 of which never enter r < 6 (residence 0)
+    from the left : transmitted 32/32, mean residence 2.6353 s  directional:19
+    from the right: transmitted 32/32, mean residence 2.4880 s  directional:20
+    right - left: -0.14726 s  directional:30; h -> 0 (extrapolated in that file) -0.14798 s  directional:81
+    0.1 µm grid: transmitted 160/160 left, 160/160 right  directional:84
+  per-offset residence (32 rows, plotted) directional:36-67; right < left at 24 offsets, equal at 8
+
+(d) symmetric hill A = 2 µm/s, Omega0 = 0: uniform control vs straight (Cw = +1) vs crossed (Cw = -1) wiring
+  P(enter r < 2 µm): fraction of all launches (64000 at D_R = 0.04 1/s, ± 1 SE over replicates; 32 noise off)
+  mean min(tau, 20 s): over entrants only, tau = entry to first later exit through r = 6 µm (± 1 SE)
+                    P(enter)  entrants  mean min(tau, 20 s)             noise off  source
+  uniform     0.2543 ± 0.0016     16276        3.768 ± 0.003        8/32, 3.740 s  retention:52, 63, 32
+  straight    0.1522 ± 0.0014      9744        2.558 ± 0.002        4/32, 2.609 s  retention:53, 64, 33
+  crossed     0.4251 ± 0.0017     27209        2.898 ± 0.002       14/32, 2.813 s  retention:54, 65, 34
+  same launches, crossed - uniform: -0.923 ± 0.003 s over 16276 launches (means 2.845, 3.768 s)  retention:70
+  same launches, crossed - straight: +0.263 ± 0.003 s over 9744 launches (means 2.821, 2.558 s)  retention:72
+  same launches, straight - uniform: -1.366 ± 0.002 s over 9721 launches (means 2.559, 3.925 s)  retention:71
+  entry, crossed - uniform: +0.1708 ± 0.0014; 10933 enter only under the first, 0 only under the second  retention:56
+  entry, crossed - straight: +0.2729 ± 0.0017; 17465 enter only under the first, 0 only under the second  retention:58
+  resolution, h = 0.01 s vs h/4: P(enter) within 0.0020, same-launch mean min(tau, 20) within 0.0013 s  retention:121-129
+
+(e, f) parabolic lens v0 = 2 + 0.15 y² µm/s, a = 1 µm beam, straight wiring, no noise; Euler h = 0.0025 s,
+  200 heights x 20 headings, planes refined to 1e-8 µm; near-axis f0 = 4.093625 µm  beam_focus:4
+  launched heading RMS = 0.99875 x nominal s (midpoint headings); kappa = 0.383718 1/µm, 1/kappa = 2.6061 µm/rad  beam_focus:68
+   s (deg)  x_min - f0 (µm)  shift (µm)  shift, h->0     tutor  min width (µm)  / s = 0     h->0   tutor
+         0       0.02197677   +0.00e+00            -         -    2.142637e-03  1.00000        -       -
+      0.01       0.02197678   +1.00e-08            -         -    2.193437e-03  1.02371  1.02379  1.0238
+      0.05       0.02197709   +3.20e-07    +3.40e-07  3.44e-07    3.177688e-03  1.48307  1.48443  1.4844
+       0.2       0.02198151   +4.74e-06    +5.51e-06         -    9.628108e-03  4.49358  4.50077  4.5008
+  0.05 deg h -> 0 value carries the 1e-8 µm plane steps of both rows used: about ±3e-8 µm
+  sources: table beam_focus:72-75; h -> 0 = 2E(h/16) - E(h/8) from beam_focus:87-91 (derived); tutor typed in
+  0.01 deg shift equals the finest plane spacing (1e-8 µm): resolution limit |shift| <= 2e-8 µm, beam_focus:79-81
+  width law (derived): w = sqrt(w0² + (G s)²), w0 = 2.142637e-03 µm, G = 2.6924 µm/rad (per spread 2.6924, 2.6924, 2.6924); near-axis G = 1/kappa = 2.6061
+  tested range s = 0..0.2 deg; spreads where the law reaches each width ratio (interpolated, not simulated): 1.1x at 0.021 deg, 1.41x at 0.046 deg, 2x at 0.079 deg
+  launch RMS width 0.577343 µm  beam_focus:6
+  uniform field (k = 0), s = 0.2 deg: width 0.577343 at launch, 0.577519 µm at x = f0  beam_focus:83
+
+checks: Week 9 P(ctrl) - P(hill) = -dp to rounding; noise-off reductions equal Week 8's A = 2 counts; Week 10 row means equal its printed means; Week 11 entrants = P x 64000 to rounding, paired counts = the smaller condition's entrants (nested sets); Week 13 angle gain recomputed from the widths to < 1e-4: passed
+saved figures/synthesis.png
